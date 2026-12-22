@@ -1,0 +1,7 @@
+# About box, topics and visibility for this repo. The Settings GitHub App
+# applies this on push to main.
+repository:
+  description: "FastAPI on Lambda for submitting and tracking ETL jobs: API Gateway, DynamoDB job state, an SQS FIFO queue and pre-signed result links."
+  homepage: https://rksinghdeo.github.io
+  topics: fastapi, aws-lambda, dynamodb, sqs, aws-cdk
+  private: false
