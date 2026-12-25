@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-synth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # DynamoDB, SQS and S3 are fakes in tests/conftest.py, so no AWS
+      # credentials are needed. The FastAPI app runs in-process.
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Compile Lambda code
+        run: python -m compileall -q api workers
+
+      # app.py calls app.synth() itself. Nothing is deployed. The output goes
+      # outside the checkout because both Lambdas bundle the whole repo
+      # (Code.from_asset(".")), and a cdk.out inside it gets copied into its
+      # own asset until the path is too long.
+      - name: CDK synth
+        env:
+          CDK_OUTDIR: ${{ runner.temp }}/cdk.out
+        run: |
+          python app.py
+          test -f "$CDK_OUTDIR/ServerlessDataApiStack.template.json"
