@@ -1,8 +1,6 @@
 # serverless-data-api
 
-[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688.svg)](https://fastapi.tiangolo.com/)
-[![AWS CDK v2](https://img.shields.io/badge/CDK-v2-orange.svg)](https://docs.aws.amazon.com/cdk/v2/guide/home.html)
+[![CI](https://github.com/RkSinghDeo/serverless-data-api/actions/workflows/ci.yml/badge.svg)](https://github.com/RkSinghDeo/serverless-data-api/actions/workflows/ci.yml)
 
 > **Result:** REST API handling 1,000+ async ETL job submissions/day with zero server management — $0.00 compute cost at idle, scales to thousands of concurrent jobs without configuration changes.
 
@@ -95,15 +93,25 @@ serverless-data-api/
 │       └── results.py                  # GET /results/{id} → pre-signed URL
 ├── workers/
 │   └── job_processor/handler.py        # SQS consumer · partial batch success
-└── tests/unit/test_api.py              # pytest — job lifecycle, batch failures
+└── tests/
+    ├── conftest.py                     # fake DynamoDB, SQS and S3
+    └── unit/                           # API routes, worker, CDK assertions
 ```
 
 ---
 
 ## Quick Start
 
+There is no poetry project here, just two requirements files.
+
 ```bash
-pip install poetry && poetry install
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+# what CI runs: tests (DynamoDB, SQS and S3 are fakes), then a synth
+python -m pytest -q
+CDK_OUTDIR=/tmp/cdk.out python app.py
+
 cdk deploy --context account=ACCOUNT_ID
 
 # The API URL is output after deploy — test immediately:
