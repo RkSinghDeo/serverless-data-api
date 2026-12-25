@@ -11,6 +11,27 @@ from aws_cdk import (
 )
 from constructs import Construct
 
+# Both Lambdas are built from the repo root so the api and workers packages
+# import the same way they do locally. Without these excludes the asset also
+# picks up cdk.out, which synth then copies into itself until the path is too
+# long, plus .git, tests and the CDK code, none of which the functions need.
+LAMBDA_ASSET_EXCLUDE = [
+    "cdk.out",
+    ".git",
+    ".github",
+    ".venv",
+    "venv",
+    "tests",
+    "infrastructure",
+    "app.py",
+    "cdk.json",
+    "*.md",
+    "*.ini",
+    "requirements*.txt",
+    "**/__pycache__",
+    "**/.pytest_cache",
+]
+
 
 class ApiStack(Stack):
     """
@@ -70,7 +91,7 @@ class ApiStack(Stack):
             self, "ApiFn",
             runtime=lambda_.Runtime.PYTHON_3_12,
             handler="api.main.handler",
-            code=lambda_.Code.from_asset("."),
+            code=lambda_.Code.from_asset(".", exclude=LAMBDA_ASSET_EXCLUDE),
             role=lambda_role,
             timeout=Duration.seconds(30),
             memory_size=512,
@@ -82,7 +103,7 @@ class ApiStack(Stack):
             self, "WorkerFn",
             runtime=lambda_.Runtime.PYTHON_3_12,
             handler="workers.job_processor.handler.handler",
-            code=lambda_.Code.from_asset("."),
+            code=lambda_.Code.from_asset(".", exclude=LAMBDA_ASSET_EXCLUDE),
             role=lambda_role,
             timeout=Duration.minutes(15),
             memory_size=1024,
