@@ -37,13 +37,13 @@ jobs:
       - name: Compile Lambda code
         run: python -m compileall -q api workers
 
-      # app.py calls app.synth() itself. Nothing is deployed. The output goes
-      # outside the checkout because both Lambdas bundle the whole repo
-      # (Code.from_asset(".")), and a cdk.out inside it gets copied into its
-      # own asset until the path is too long.
+      # app.py calls app.synth() itself. Nothing is deployed. cdk.out sits
+      # inside the checkout on purpose: the Lambda asset is the repo root, so
+      # this proves the asset excludes keep synth from copying cdk.out into
+      # itself.
       - name: CDK synth
         env:
-          CDK_OUTDIR: ${{ runner.temp }}/cdk.out
+          CDK_OUTDIR: cdk.out
         run: |
           python app.py
-          test -f "$CDK_OUTDIR/ServerlessDataApiStack.template.json"
+          test -f cdk.out/ServerlessDataApiStack.template.json

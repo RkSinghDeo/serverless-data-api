@@ -56,3 +56,19 @@ def test_stage_is_v1_and_throttled(template):
             Match.object_like({"ThrottlingRateLimit": 100, "ThrottlingBurstLimit": 200}),
         ]),
     })
+
+
+def test_lambda_asset_has_only_function_code(tmp_path):
+    app = cdk.App(outdir=str(tmp_path))
+    ApiStack(app, "AssetStack", env=cdk.Environment(region="us-east-1"))
+    app.synth()
+
+    assets = [p for p in tmp_path.iterdir() if p.name.startswith("asset.")]
+    # both functions share the same source, so CDK stages it once
+    assert len(assets) == 1
+    staged = {p.relative_to(assets[0]).as_posix() for p in assets[0].rglob("*")}
+
+    assert "api/main.py" in staged
+    assert "workers/job_processor/handler.py" in staged
+    for unwanted in ("cdk.out", ".git", "tests", "infrastructure", "app.py", "README.md"):
+        assert not any(f == unwanted or f.startswith(unwanted + "/") for f in staged), unwanted
