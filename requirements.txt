@@ -1,0 +1,6 @@
+# What the API and worker Lambdas import. boto3 is already in the Lambda
+# Python runtime, but pinning it here keeps local runs and CI the same.
+fastapi>=0.111,<1
+mangum>=0.17,<1
+pydantic>=2,<3
+boto3

@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8
+httpx
+aws-cdk-lib>=2.170,<3
+constructs>=10,<11
